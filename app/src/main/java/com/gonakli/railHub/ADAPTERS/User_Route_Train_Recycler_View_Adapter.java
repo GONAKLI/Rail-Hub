@@ -81,10 +81,6 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
                 }
             }
         }
-
-        Log.d("timeTesting", "onBindViewHolder: arr " + arrivalTime);
-
-        Log.d("timeTesting", "onBindViewHolder: dest " + finalDestinationReachTime);
         String runningDays = FormatTrainRunningToday.runningTodayFormatter(baseRunningDays, startDayCount);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

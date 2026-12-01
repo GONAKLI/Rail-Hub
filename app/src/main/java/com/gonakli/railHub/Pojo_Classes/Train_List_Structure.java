@@ -2,30 +2,13 @@ package com.gonakli.railHub.Pojo_Classes;
 
 import androidx.annotation.NonNull;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
 public class Train_List_Structure {
     private final String trainNumber;
     private final String trainName;
     private final String trainType;
-
-    public Train_List_Structure(String trainNumber, String trainName, String trainType){
-        this.trainNumber = trainNumber;
-                this.trainName = trainName;
-                this.trainType = trainType;
-    }
-
-    public String getTrainName() {
-        return trainName;
-    }
-
-    public String getTrainNumber() {
-        return trainNumber;
-    }
-
-    public String getTrainType(){ return  trainType;}
-
-    @NonNull
-    @Override
-    public String toString() {
-        return getTrainNumber() + getTrainName() + getTrainType();
-    }
 }

@@ -80,7 +80,7 @@ public class Train_Tracking extends AppCompatActivity {
     Train_Schedule_Structure myTrainData;
     RecyclerView live_train_tracking_recycler_view;
     private boolean isUiLoaded = false;
-    private final SpeedTracker speedTracker = new SpeedTracker();
+    private static final SpeedTracker speedTracker = new SpeedTracker();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -105,13 +105,10 @@ public class Train_Tracking extends AppCompatActivity {
 
         btnRefreshLiveTracking.setOnClickListener(v -> {
             if (Train_Finder_Api_Limit.canCallFindTrainAPI(trainNumber)) {
-                btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
-                Toast.makeText(this, "Refreshing ...", Toast.LENGTH_SHORT).show();
                 call_API_Service();
-            } else {
-                btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
-                Toast.makeText(this, "updated a few seconds ago", Toast.LENGTH_SHORT).show();
             }
+            btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
+
         });
     }
 
@@ -280,10 +277,8 @@ public class Train_Tracking extends AppCompatActivity {
             // Start Foreground Service
             iLocationService.putExtra("trainNumber", trainNumber);
             startService(iLocationService);
-            Toast.makeText(Train_Tracking.this, "Live Tracking Started", Toast.LENGTH_SHORT).show();
-
         } else {
-            if(speedTracker !=null ) speedTracker.clearState();
+            if (speedTracker != null) speedTracker.clearState();
             btnRefreshLiveTracking.setVisibility(View.VISIBLE);
             speedoMeterBox.setVisibility(View.GONE);
 
@@ -300,9 +295,6 @@ public class Train_Tracking extends AppCompatActivity {
                 btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
                 call_API_Service();
             }
-
-
-            Toast.makeText(Train_Tracking.this, "Live Tracking Stopped", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -329,7 +321,6 @@ public class Train_Tracking extends AppCompatActivity {
         call_API_Service();
         isUiLoaded = true;
         btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(Train_Tracking.this, R.anim.train_location_refresh_btn));
-        Toast.makeText(Train_Tracking.this, "Refreshing ...", Toast.LENGTH_SHORT).show();
     }
 
     private void train_finder() {
@@ -415,7 +406,6 @@ public class Train_Tracking extends AppCompatActivity {
                 selectedDate = simpleDateFormat.format(date);
                 call_API_Service();
                 btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(Train_Tracking.this, R.anim.train_location_refresh_btn));
-                Toast.makeText(Train_Tracking.this, "Refreshing ...", Toast.LENGTH_SHORT).show();
 
             }
         });
@@ -449,9 +439,9 @@ public class Train_Tracking extends AppCompatActivity {
                 lat = intent.getDoubleExtra("lat", 0);
                 lng = intent.getDoubleExtra("lng", 0);
                 if (lat == 0 || lng == 0) return;
-               Log.d("Serviceclass", "onReceive: receiver h" + lat);
+                Log.d("Serviceclass", "onReceive: receiver h" + lat);
                 track_user();
-                performSpeedWork(lat,lng);
+                performSpeedWork(lat, lng);
             }
         }
     };
@@ -499,13 +489,9 @@ public class Train_Tracking extends AppCompatActivity {
         super.onResume();
         if (!isInsideTrain && isUiLoaded) {
             if (Train_Finder_Api_Limit.canCallFindTrainAPI(trainNumber)) {
-                btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
-                Toast.makeText(this, "Refreshing ...", Toast.LENGTH_SHORT).show();
                 call_API_Service();
-            } else {
-                btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
-                Toast.makeText(this, "updated a few seconds ago", Toast.LENGTH_SHORT).show();
             }
+            btnRefreshLiveTracking.startAnimation(AnimationUtils.loadAnimation(this, R.anim.train_location_refresh_btn));
         }
     }
 
@@ -603,8 +589,10 @@ public class Train_Tracking extends AppCompatActivity {
         snackbar.show();
     }
 
-    private void performSpeedWork(double lat, double lng){
+    private void performSpeedWork(double lat, double lng) {
         int currentSpeed = speedTracker.getSpeed(lat, lng);
         speedoMeterBox.setText(String.valueOf(currentSpeed));
-    };
+    }
+
+    ;
 }

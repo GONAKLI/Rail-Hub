@@ -26,7 +26,8 @@ public class myLocationServiceClass extends Service {
     FusedLocationProviderClient fusedLocationProviderClient;
     LocationCallback locationCallback;
     private double latitude;
-    private  double longitude;
+    private double longitude;
+
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -35,14 +36,12 @@ public class myLocationServiceClass extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-       fetch_Location();
-        Log.d("Serviceclass", "onStartCommand: come in service");
-        return START_NOT_STICKY;
+        fetch_Location();
+        return START_STICKY;
     }
 
     @SuppressLint("MissingPermission")
-    public void fetch_Location(){
-        Log.d("Serviceclass", "onStartCommand: come in fetch_location");
+    public void fetch_Location() {
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         LocationRequest locationRequest = new LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY,
@@ -51,29 +50,27 @@ public class myLocationServiceClass extends Service {
                 .setMinUpdateIntervalMillis(5000)
                 .build();
         fusedLocationProviderClient.requestLocationUpdates(locationRequest,
-               locationCallback = new LocationCallback() {
+                locationCallback = new LocationCallback() {
                     @Override
                     public void onLocationResult(@NonNull LocationResult locationResult) {
-                       for(Location location : locationResult.getLocations()){
-                           Log.d("Serviceclass", "onLocationResult: " + location.getLatitude() + location.getLongitude());
-                        if(location != null){
-                            latitude = location.getLatitude();
-                            longitude = location.getLongitude();
-                            sendLocationUpdate(latitude,longitude);
+                        for (Location location : locationResult.getLocations()) {
+                            if (location != null) {
+                                latitude = location.getLatitude();
+                                longitude = location.getLongitude();
+                                sendLocationUpdate(latitude, longitude);
+                            }
                         }
-                       }
                     }
-                },Looper.getMainLooper()
+                }, Looper.getMainLooper()
         );
     }
 
 
-
     // Broadcast Receiver
 
-    public void sendLocationUpdate(double lat, double lng){
+    public void sendLocationUpdate(double lat, double lng) {
 
-        Log.d("Serviceclass", "onStartCommand: come in send location update " + lat + lng );
+        Log.d("Serviceclass", "onStartCommand: come in send location update " + lat + lng);
         Intent intent = new Intent(ACTION_LOCATION_UPDATE);
         intent.putExtra("lat", lat);
         intent.putExtra("lng", lng);
@@ -84,7 +81,7 @@ public class myLocationServiceClass extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        if (fusedLocationProviderClient !=null && locationCallback != null){
+        if (fusedLocationProviderClient != null && locationCallback != null) {
             fusedLocationProviderClient.removeLocationUpdates(locationCallback);
         }
     }

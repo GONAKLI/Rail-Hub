@@ -165,7 +165,6 @@ public class NearBy_Station_Activity extends AppCompatActivity {
         toolbar = findViewById(R.id.application_custom_toolbar);
         nearbyStationListView = findViewById(R.id.nearbyStationListView);
         nearbyListRefreshBtn = findViewById(R.id.nearbyListRefreshBtn);
-//        nearbyStationProgressBar = findViewById(R.id.nearbyStationProgressBar);
         no_NearBy_Station_Found_Container = findViewById(R.id.no_NearBy_Station_Found_Container);
         nearbyListHeadingContainer = findViewById(R.id.nearbyListHeadingContainer);
         nearbyListTitle = findViewById(R.id.nearbyListTitle);
