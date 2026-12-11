@@ -2,6 +2,7 @@ package com.gonakli.railHub.ADAPTERS;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.util.Log;
@@ -34,12 +35,15 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
     Context context;
     String fromStationCode, toStationCode;
     ArrayList<Train_Schedule_Structure> arrScheduleList;
+    private final SharedPreferences mySharedPref;
+
 
     public User_Route_Train_Recycler_View_Adapter(Context context, ArrayList<Train_Schedule_Structure> arrScheduleList, String fromStationCode, String toStationCode) {
         this.context = context;
         this.arrScheduleList = new ArrayList<>(arrScheduleList);
         this.fromStationCode = fromStationCode;
         this.toStationCode = toStationCode;
+        this.mySharedPref = context.getSharedPreferences("application_time_format", Context.MODE_PRIVATE);
     }
 
     @NonNull
@@ -82,11 +86,14 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
             }
         }
         String runningDays = FormatTrainRunningToday.runningTodayFormatter(baseRunningDays, startDayCount);
+        Log.d("codeRed", "onBindViewHolder: Running days of train number: " + arrScheduleList.get(position).getTrainNumber() + " \t : " + runningDays);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
-            String day = Day_Of_Week.getDayOfWeek(startDayCount);
+            String day = Day_Of_Week.getDayOfWeek();
+            Log.d("codeRed", "onBindViewHolder: current day is: " + day);
             if (!runningDays.equalsIgnoreCase("daily") && !runningDays.toLowerCase().contains(day.toLowerCase())) {
+                Log.d("codeRed", "onBindViewHolder: Today not running train is: " + arrScheduleList.get(position).getTrainNumber());
                 holder.itemView.setBackgroundColor(Color.GRAY);
                 holder.trainScheduleRunningDays.setTextColor(Color.parseColor("#54D12E"));
                 holder.trainScheduleJourneyDuration.setTextColor(ContextCompat.getColor(context, R.color.card_text_primary));
@@ -108,9 +115,8 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
         Duration durationResult = finder.getJourneyTime(Integer.parseInt(splitArrival[0]), Integer.parseInt(splitArrival[1]), startDayCount, Integer.parseInt(splitDepart[0]), Integer.parseInt(splitDepart[1]), endDayCount);
         String journeyDuration = durationResult.toHours() + " Hours " + durationResult.toMinutes() % 60 + " Minutes";
 
-        arrivalTime = Time_Converter.giveMe_HH_MM(arrivalTime);
-        finalDestinationReachTime = Time_Converter.giveMe_HH_MM(finalDestinationReachTime);
-
+        arrivalTime = this.myTimeConverter(arrivalTime);
+        finalDestinationReachTime = this.myTimeConverter(finalDestinationReachTime);
 
         String trainNumber = arrScheduleList.get(position).getTrainNumber();
         String trainName = arrScheduleList.get(position).getTrainName();
@@ -177,6 +183,15 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
             trainScheduleTrainName = itemView.findViewById(R.id.trainScheduleTrainName);
             trainScheduleRunningDays = itemView.findViewById(R.id.trainScheduleRunningDays);
             otherWarning = itemView.findViewById(R.id.otherWarning);
+        }
+
+    }
+    private String myTimeConverter(String time) {
+        int value = mySharedPref.getInt("timeFormat", 12);
+        if (value == 12) {
+            return Time_Converter.getTimeIn12HourFormat(time);
+        } else {
+            return Time_Converter.getTimeIn24HoursFormat(time);
         }
 
     }

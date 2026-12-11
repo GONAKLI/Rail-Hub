@@ -40,5 +40,9 @@
 <!--        android:title="@string/application_feedback"-->
 <!--        android:icon="@drawable/drawer_icon_thumbs_up_down_24px"-->
 <!--        />-->
+    <item android:id="@+id/timeFormat"
+        android:title="@string/time_format"
+        android:icon="@drawable/clock"
+        />
 
 </menu>

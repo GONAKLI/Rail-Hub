@@ -3,6 +3,7 @@ package com.gonakli.railHub.ADAPTERS;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.net.Uri;
 import android.util.Log;
@@ -17,20 +18,18 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.gonakli.railHub.R;
 import com.gonakli.railHub.Pojo_Classes.API_Response_Train_Tracking;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Station_Structure;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Structure;
 import com.gonakli.railHub.Pojo_Classes.Train_Tracking_Structure;
+import com.gonakli.railHub.R;
+import com.gonakli.railHub.Utility.DateAndTimeRelated.Time_Converter;
 import com.gonakli.railHub.Utility.DateAndTimeRelated.Time_Tense;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 
 public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<Train_Tracking_Recycler_View_Adapter.myViewHolder> {
 
@@ -40,6 +39,8 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
     Train_Schedule_Structure trainData;
     Train_Tracking_Structure trainLocationData;
     ArrayList<Train_Schedule_Station_Structure> arrTrainStations;
+    private final SharedPreferences mySharedPref;
+
 
     public Train_Tracking_Recycler_View_Adapter(Context context, Train_Schedule_Structure trainData, String fromStationCode, String toStationCode) {
         this.context = context;
@@ -47,12 +48,15 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
         arrTrainStations = trainData.getStationList();
         this.fromStationCode = fromStationCode;
         this.toStationCode = toStationCode;
+        mySharedPref = context.getSharedPreferences("application_time_format", Context.MODE_PRIVATE);
     }
 
     public Train_Tracking_Recycler_View_Adapter(Context context, Train_Schedule_Structure trainData) {
         this.context = context;
         this.trainData = trainData;
         arrTrainStations = trainData.getStationList();
+        mySharedPref = context.getSharedPreferences("application_time_format", Context.MODE_PRIVATE);
+
     }
 
     @NonNull
@@ -83,32 +87,9 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
 
         String arrAt = arrTrainStations.get(position).getArrivalTime();
         String depAt = arrTrainStations.get(position).getDepartureTime();
-        SimpleDateFormat inputFormat = new SimpleDateFormat("HH:mm");
-        SimpleDateFormat outputFormat = new SimpleDateFormat("hh:mm a");
-        if (!arrAt.equals("--")) {
-            Date date = null;
-            try {
-                date = inputFormat.parse(arrAt);
-            } catch (ParseException e) {
+        arrAt = this.myTimeConverter(arrAt);
+        depAt = this.myTimeConverter(depAt);
 
-            }
-            if (date != null) {
-                arrAt = outputFormat.format(date);
-            }
-
-        }
-        if (!depAt.equals("--")) {
-            Date date = null;
-            try {
-                date = inputFormat.parse(depAt);
-            } catch (ParseException e) {
-
-            }
-            if (date != null) {
-                depAt = outputFormat.format(date);
-            }
-
-        }
         String actualArrAt = arrTrainStations.get(position).getActualArrivalTime();
         String actualDepAt = arrTrainStations.get(position).getActualDepartureTime();
         String distanceTrav = arrTrainStations.get(position).getDistance();
@@ -125,20 +106,20 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
         holder.trainDepartureAt.setText(depAt);
         holder.trainDistanceTravelled.setText(distanceTrav);
         if (actualArrAt != null && !actualArrAt.isEmpty()) {
-            actualArrAt = apiTimeIn12Hours(actualArrAt);
+            actualArrAt = this.myTimeConverter(apiResponseTimeIn24Hour(actualArrAt));
             holder.trainActualArrivalAt.setText(actualArrAt);
         } else {
             holder.trainActualArrivalAt.setText("--");
         }
         if (actualDepAt != null && !actualDepAt.isEmpty()) {
-            actualDepAt = apiTimeIn12Hours(actualDepAt);
+            actualDepAt = this.myTimeConverter(apiResponseTimeIn24Hour(actualDepAt));
             holder.trainActualDepartureAt.setText(actualDepAt);
         } else {
             holder.trainActualDepartureAt.setText("--");
         }
 
         if (platformAt != null) {
-            holder.trainPlatformNo.setText("PF - " + platformAt);
+            holder.trainPlatformNo.setText("PF :- " + platformAt);
         }
 
         holder.stationOnMap.setOnClickListener(v -> {
@@ -167,7 +148,8 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
     }
 
     private void customize_Train_Time_On_UI(String scheduleTime, String actualTime, myViewHolder holder, String type) {
-        int res = Time_Tense.check_Train_Time_Tense(scheduleTime, actualTime);
+        int currentTimeFormatSelected = this.getCurrentTimeFormat();
+        int res = Time_Tense.check_Train_Time_Tense(scheduleTime, actualTime, currentTimeFormatSelected);
 
         if (type.equalsIgnoreCase("ARRIVAL")) {
             if (res == -1) {
@@ -239,7 +221,7 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
                     // post() ensure karta hai ki height 0 na mile
                     holder.itemView.post(() -> {
                         int rowHeight = holder.itemView.getHeight();
-                        float fraction = trainLocationData.getStationCoveredPercentage() / 100.0f;
+                        float fraction = (float) (trainLocationData.getStationCoveredPercentage() / 100.0f);
                         holder.liveTrainIcon.setTranslationY(fraction * rowHeight);
                     });
                 } else {
@@ -297,7 +279,7 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
 
     }
 
-    private String apiTimeIn12Hours(String apiTime) {
+    private String apiResponseTimeIn24Hour(String apiTime) {
 
         // Parse input string as OffsetDateTime
         OffsetDateTime odt = OffsetDateTime.parse(apiTime);
@@ -305,10 +287,22 @@ public class Train_Tracking_Recycler_View_Adapter extends RecyclerView.Adapter<T
         // Convert to LocalDateTime
         LocalDateTime ldt = odt.toLocalDateTime();
 
-        // Define formatter for 12-hour format with AM/PM
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
+        // Define formatter for 24-hour format with AM/PM
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm");
 
         // Format output
         return ldt.format(formatter);
+    }
+
+    private String myTimeConverter(String time) {
+        int value = mySharedPref.getInt("timeFormat", 12);
+        if (value == 12) {
+            return Time_Converter.getTimeIn12HourFormat(time);
+        } else {
+            return Time_Converter.getTimeIn24HoursFormat(time);
+        }
+    }
+    private int getCurrentTimeFormat(){
+        return mySharedPref.getInt("timeFormat", 12);
     }
 }

@@ -5,9 +5,8 @@ import java.time.format.TextStyle;
 import java.util.Locale;
 
 public class Day_Of_Week {
-    public static String getDayOfWeek(int day){
-        int finalDay = day -1;
-        LocalDate date = LocalDate.now().minusDays(finalDay);
+    public static String getDayOfWeek(){
+        LocalDate date = LocalDate.now();
         return date.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
     }
 }

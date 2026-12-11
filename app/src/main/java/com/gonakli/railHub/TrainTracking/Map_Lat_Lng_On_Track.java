@@ -9,12 +9,17 @@ import com.gonakli.railHub.Pojo_Classes.Train_Tracking_Structure;
 
 import java.util.ArrayList;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class Map_Lat_Lng_On_Track {
 
-    private static final float ARRIVED_THRESHOLD = 300f;       // Inside station radius (200m)
+    private static final float ARRIVED_THRESHOLD = 300f;       // Inside station radius (300m)
     private static final float DEPARTED_THRESHOLD = 1000f;      // Departed window (1 KM)
     private static final float APPROACHING_THRESHOLD = 1000f;   // Approaching window (1 KM)
-    private static final float OFF_ROUTE_THRESHOLD = 40000f;     // Max tolerance from polyline track (1.5 KM)
+    private static final float OFF_ROUTE_THRESHOLD = 40000f;     // Max tolerance from polyline track (40 KM)
     private static final String TAG = "myTrackedUser";
 
     private final double userLat, userLng;
@@ -25,7 +30,8 @@ public class Map_Lat_Lng_On_Track {
 
     private String statusMessage;
     private boolean isAtStation, isOnRoute, segmentFound;
-    private int stationCoveredPercentage, totalJourneyCovered;
+    private double stationCoveredPercentage;
+    private double totalJourneyCovered;
     private final String totalTrainJourney;
     private final String sourceStation, destinationStation;
 
@@ -184,8 +190,8 @@ public class Map_Lat_Lng_On_Track {
         nextStation = stationB;
         segmentFound = true;
 
-        stationCoveredPercentage = (int) Math.round(bestFraction * 100);
-        totalJourneyCovered = (int) Math.round(currentJourneyKm);
+        stationCoveredPercentage = bestFraction * 100;
+        totalJourneyCovered = currentJourneyKm;
 
         // --- STATUS DECISION LOGIC (DIRECT GROUND GPS) ---
 
@@ -193,9 +199,9 @@ public class Map_Lat_Lng_On_Track {
         if (distToB[0] <= ARRIVED_THRESHOLD) {
             isAtStation = true;
             currentStation = stationB;
-            statusMessage = "Arrived at: " + stationB.getStationName();
+            statusMessage = "Arrived at :- " + stationB.getStationName();
             stationCoveredPercentage = 100;
-            totalJourneyCovered = (int) Math.round(bKm);
+            totalJourneyCovered = bKm;
             return;
         }
 
@@ -203,9 +209,9 @@ public class Map_Lat_Lng_On_Track {
         if (distToA[0] <= ARRIVED_THRESHOLD) {
             isAtStation = true;
             currentStation = stationA;
-            statusMessage = "Arrived at: " + stationA.getStationName();
+            statusMessage = "Arrived at :- " + stationA.getStationName();
             stationCoveredPercentage = 0;
-            totalJourneyCovered = (int) Math.round(aKm);
+            totalJourneyCovered = aKm;
             return;
         }
 
@@ -214,17 +220,18 @@ public class Map_Lat_Lng_On_Track {
 
         // 3. DEPARTED FROM STATION A (Crossed A by > 100m AND within 1 KM of A)
         if (distToA[0] > 100f && distToA[0] <= DEPARTED_THRESHOLD) {
-            statusMessage = "Departed from " + stationA.getStationName();
+            statusMessage = "Departed from :- " + stationA.getStationName();
         }
         // 4. AWAY FROM NEXT STATION B (Within 1 KM of B)
         else if (distToB[0] <= APPROACHING_THRESHOLD) {
-            statusMessage = Math.round(distToB[0]) + " m away from " + stationB.getStationName();
+            statusMessage = Math.round(distToB[0]) + " m away from :- " + stationB.getStationName();
         }
         // 5. IN TRANSIT (Midway)
         else {
             // statusMessage = "In Transit";
             double diff = Double.parseDouble(nextStation.getDistance()) - totalJourneyCovered;
-            statusMessage = diff + " Km away from " + nextStation.getStationName();
+            Log.d("distanceCalc", "how much away: " + diff);
+            statusMessage = (Math.round(diff * 100.0) / 100.0) + " KM away from :- " + nextStation.getStationName();
         }
     }
 
@@ -271,52 +278,12 @@ public class Map_Lat_Lng_On_Track {
                 + "\nprogress: " + stationCoveredPercentage + "% | journeyKm: " + totalJourneyCovered);
     }
 
-    public String getStatusMessage() {
-        return statusMessage;
+    public double getTotalJourneyCoveredPercentage() {
+        return ((totalJourneyCovered / Double.parseDouble(totalTrainJourney)) * 100);
     }
 
-    public boolean isAtStation() {
-        return isAtStation;
-    }
-
-    public boolean isOnRoute() {
-        return isOnRoute;
-    }
-
-    public Train_Schedule_Station_Structure getPreviousStation() {
-        return previousStation;
-    }
-
-    public Train_Schedule_Station_Structure getNextStation() {
-        return nextStation;
-    }
-
-    public Train_Schedule_Station_Structure getCurrentStation() {
-        return currentStation;
-    }
-
-    public int getStationCoveredPercentage() {
-        return stationCoveredPercentage;
-    }
-
-    public int getTotalJourneyCovered() {
-        return totalJourneyCovered;
-    }
-
-    public int getTotalJourneyCoveredPercentage() {
-        return ((totalJourneyCovered / Integer.parseInt(totalTrainJourney)) * 100);
-    }
-
-    public int getTotalTrainJourney() {
-        return Integer.parseInt(totalTrainJourney);
-    }
-
-    public String getDestinationStation() {
-        return destinationStation;
-    }
-
-    public String getSourceStation() {
-        return sourceStation;
+    public double getTotalTrainJourney() {
+        return Double.parseDouble(totalTrainJourney);
     }
 
     public Train_Tracking_Structure getReport() {

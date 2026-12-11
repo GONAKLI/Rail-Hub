@@ -22,6 +22,7 @@ import com.gonakli.railHub.DB_WORK.User_Routes_History_DB_Helper;
 import com.gonakli.railHub.HomeActivity.Fragment_History_Screen;
 import com.gonakli.railHub.R;
 import com.gonakli.railHub.Utility.VibrationEffect.Get_Vibration;
+import com.gonakli.railHub.Utility.time_chooser.Time_Format_Chooser;
 import com.google.android.material.navigation.NavigationView;
 
 public class Drawer_Item {
@@ -99,7 +100,7 @@ public class Drawer_Item {
                     editor.putBoolean("isLight", false);
                 }
                 editor.apply();
-                produceVibration(85L,75, this.context);
+                produceVibration(85L, 75, this.context);
                 dialog.dismiss();
             });
 
@@ -139,12 +140,14 @@ public class Drawer_Item {
                     if (currentFragment instanceof Fragment_History_Screen) {
                         ((Fragment_History_Screen) currentFragment).refreshData();
                     }
-                    produceVibration(80L,80, this.context);
+                    produceVibration(80L, 80, this.context);
                     Toast.makeText(context, "History Deleted Successfully", Toast.LENGTH_SHORT).show();
 
                 });
 
             }).start();
+        } else if (item.getItemId() == R.id.timeFormat) {
+            Time_Format_Chooser.getDialog(context);
         }
     }
 
@@ -155,7 +158,7 @@ public class Drawer_Item {
 
     private void produceVibration(Long effectDuration, int amplitude, Context context) {
         Get_Vibration getVibration = new Get_Vibration();
-        getVibration.getVibrationEffect(effectDuration,amplitude, context);
+        getVibration.getVibrationEffect(effectDuration, amplitude, context);
     }
 
 

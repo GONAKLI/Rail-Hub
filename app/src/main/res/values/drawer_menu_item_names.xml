@@ -8,6 +8,7 @@
     <string name="share_application"> Share App </string>
     <string name="timetable"> Update Time-Table </string>
     <string name="clear_history">Clear Search History </string>
+    <string name="time_format">Choose Time Format </string>
 
 
 </resources>

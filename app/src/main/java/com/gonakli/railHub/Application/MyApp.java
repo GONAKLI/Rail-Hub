@@ -21,7 +21,6 @@ public class MyApp extends Application {
 
         }else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-
         }
     }
 }
