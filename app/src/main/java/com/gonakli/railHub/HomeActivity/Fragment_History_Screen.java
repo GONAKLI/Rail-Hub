@@ -72,11 +72,8 @@ public class Fragment_History_Screen extends Fragment {
     }
 
     private ArrayList<User_History_Structure> fetchHistory() {
-        try (User_Routes_History_DB_Helper helper = new User_Routes_History_DB_Helper(requireContext());) {
-            return helper.getHistory();
-        }
-
-
+        User_Routes_History_DB_Helper helper = new User_Routes_History_DB_Helper(requireContext());
+        return helper.getHistory();
     }
 
 }

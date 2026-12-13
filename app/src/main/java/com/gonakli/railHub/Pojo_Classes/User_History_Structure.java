@@ -1,11 +1,12 @@
 package com.gonakli.railHub.Pojo_Classes;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
-@AllArgsConstructor
+@Setter
 public class User_History_Structure {
-   private final String trainNumber, trainName, trainSource, trainDestination;
-   private final int dayCount;
+    private String trainNumber, trainName, trainSource, trainDestination;
+    private int dayCount;
+
 }

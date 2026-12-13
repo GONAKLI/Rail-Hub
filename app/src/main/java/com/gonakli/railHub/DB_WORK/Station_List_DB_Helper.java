@@ -47,7 +47,7 @@ public class Station_List_DB_Helper extends SQLiteAssetHelper {
 //                TABLE_STATION_NAME_COLUMN,
 //                TABLE_STATION_LAT_COLUMN,
 //                TABLE_STATION_LNG_COLUMN));
-   // }
+    // }
 
 //    @Override
 //    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -84,11 +84,11 @@ public class Station_List_DB_Helper extends SQLiteAssetHelper {
 //
 //    }
 
-    public ArrayList<Station_List_Structure> getStationList(){
+    public ArrayList<Station_List_Structure> getStationList() {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery(String.format("SELECT * FROM %s", TABLE_NAME), null);
         ArrayList<Station_List_Structure> arrStationList = new ArrayList<>();
-        while (cursor.moveToNext()){
+        while (cursor.moveToNext()) {
             String code = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_CODE_COLUMN));
             String name = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_NAME_COLUMN));
 
@@ -101,46 +101,46 @@ public class Station_List_DB_Helper extends SQLiteAssetHelper {
         return arrStationList;
     }
 
-    public String getStationNameByCode(String code){
+    public String getStationNameByCode(String code) {
         SQLiteDatabase db = this.getReadableDatabase();
         String sqlQuery = String.format("SELECT %s FROM %s WHERE %s='%s'",
                 TABLE_STATION_NAME_COLUMN, TABLE_NAME, TABLE_STATION_CODE_COLUMN, code);
         Cursor cursor = db.rawQuery(sqlQuery, null);
         cursor.moveToFirst();
-       String stName = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_NAME_COLUMN));
+        String stName = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_NAME_COLUMN));
         cursor.close();
         db.close();
         return stName;
     }
 
-    public ArrayList<Station_List_Structure> getDataForPredictiveTextFields(String stationCodeOrName){
+    public ArrayList<Station_List_Structure> getDataForPredictiveTextFields(String stationCodeOrName) {
         Log.d("testStatt", "getDataForPredictiveTextFields: " + stationCodeOrName);
         ArrayList<Station_List_Structure> arrStationListData = new ArrayList<>();
         String sqlQuery;
         Cursor cursor;
         arrStationListData.clear();
 
-    if(stationCodeOrName == null || stationCodeOrName.isEmpty()){
-        sqlQuery = String.format("SELECT %s, %s FROM %s ORDER BY RANDOM() LIMIT 8",
-                TABLE_STATION_CODE_COLUMN, TABLE_STATION_NAME_COLUMN, TABLE_NAME);
-    }else {
-        sqlQuery = String.format("SELECT %s, %s FROM %s WHERE LOWER(%s) LIKE LOWER('%s%%') OR LOWER(%s) LIKE LOWER('%%%s%%') LIMIT 8",
-                TABLE_STATION_CODE_COLUMN, TABLE_STATION_NAME_COLUMN, TABLE_NAME, TABLE_STATION_CODE_COLUMN, stationCodeOrName,
-                TABLE_STATION_NAME_COLUMN, stationCodeOrName);
-    }
-        try(SQLiteDatabase db = this.getReadableDatabase()){
+        if (stationCodeOrName == null || stationCodeOrName.isEmpty()) {
+            sqlQuery = String.format("SELECT %s, %s FROM %s ORDER BY RANDOM() LIMIT 8",
+                    TABLE_STATION_CODE_COLUMN, TABLE_STATION_NAME_COLUMN, TABLE_NAME);
+        } else {
+            sqlQuery = String.format("SELECT %s, %s FROM %s WHERE LOWER(%s) LIKE LOWER('%s%%') OR LOWER(%s) LIKE LOWER('%%%s%%') LIMIT 8",
+                    TABLE_STATION_CODE_COLUMN, TABLE_STATION_NAME_COLUMN, TABLE_NAME, TABLE_STATION_CODE_COLUMN, stationCodeOrName,
+                    TABLE_STATION_NAME_COLUMN, stationCodeOrName);
+        }
+        try (SQLiteDatabase db = this.getReadableDatabase()) {
             cursor = db.rawQuery(sqlQuery, null);
-            while (cursor.moveToNext()){
+            while (cursor.moveToNext()) {
                 String stationCode = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_CODE_COLUMN));
                 String stationName = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_STATION_NAME_COLUMN));
                 Log.d("myCursor", "getDataForPredictiveTextFields: " + stationName + " " + stationCode);
-                arrStationListData.add(new Station_List_Structure(stationCode,stationName));
+                arrStationListData.add(new Station_List_Structure(stationCode, stationName));
             }
             cursor.close();
         }
         Log.d("testStatt", "getDataForPredictiveTextFields: " + sqlQuery);
 
-    return arrStationListData;
+        return arrStationListData;
     }
 
 }

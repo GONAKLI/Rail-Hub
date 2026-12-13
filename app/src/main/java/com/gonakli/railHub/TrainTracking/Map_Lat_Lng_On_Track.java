@@ -6,6 +6,7 @@ import android.util.Log;
 import com.gonakli.railHub.Pojo_Classes.Track_Polyline_Point_Structure;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Station_Structure;
 import com.gonakli.railHub.Pojo_Classes.Train_Tracking_Structure;
+import com.gonakli.railHub.builders.TrainTrackingBuilder;
 
 import java.util.ArrayList;
 
@@ -287,11 +288,19 @@ public class Map_Lat_Lng_On_Track {
     }
 
     public Train_Tracking_Structure getReport() {
-        return new Train_Tracking_Structure(
-                getPreviousStation(), getCurrentStation(), getNextStation(),
-                getStatusMessage(), isOnRoute(), isAtStation(), getStationCoveredPercentage(),
-                getTotalJourneyCovered(), getTotalJourneyCoveredPercentage(), getTotalTrainJourney(),
-                getSourceStation(), getDestinationStation()
-        );
+        return TrainTrackingBuilder.builder()
+                .withPreviousStation(getPreviousStation())
+                .withCurrentStation(getCurrentStation())
+                .withNextStation(getNextStation())
+                .withOnRoute(isOnRoute())
+                .withOnStation(isAtStation())
+                .withStationCoveredPercentage(getStationCoveredPercentage())
+                .withTotalJourneyCovered(getTotalJourneyCovered())
+                .withTotalJourneyCoveredPercentage(getTotalJourneyCoveredPercentage())
+                .withTotalTrainJourney(getTotalTrainJourney())
+                .withSourceStation(getSourceStation())
+                .withFinalStation(getDestinationStation())
+                .withStatusMessage(getStatusMessage())
+                .build();
     }
 }

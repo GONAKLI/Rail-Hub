@@ -3,12 +3,9 @@ package com.gonakli.railHub.Services.LocationService;
 import android.annotation.SuppressLint;
 import android.app.Service;
 import android.content.Intent;
-
 import android.location.Location;
-
 import android.os.IBinder;
 import android.os.Looper;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -45,9 +42,8 @@ public class myLocationServiceClass extends Service {
         fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(this);
         LocationRequest locationRequest = new LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY,
-                10000
+                1000
         )
-                .setMinUpdateIntervalMillis(5000)
                 .build();
         fusedLocationProviderClient.requestLocationUpdates(locationRequest,
                 locationCallback = new LocationCallback() {
@@ -69,8 +65,6 @@ public class myLocationServiceClass extends Service {
     // Broadcast Receiver
 
     public void sendLocationUpdate(double lat, double lng) {
-
-        Log.d("Serviceclass", "onStartCommand: come in send location update " + lat + lng);
         Intent intent = new Intent(ACTION_LOCATION_UPDATE);
         intent.putExtra("lat", lat);
         intent.putExtra("lng", lng);
@@ -78,11 +72,11 @@ public class myLocationServiceClass extends Service {
         sendBroadcast(intent);
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (fusedLocationProviderClient != null && locationCallback != null) {
-            fusedLocationProviderClient.removeLocationUpdates(locationCallback);
-        }
-    }
+//    @Override
+//    public void onDestroy() {
+//        super.onDestroy();
+//        if (fusedLocationProviderClient != null && locationCallback != null) {
+//            fusedLocationProviderClient.removeLocationUpdates(locationCallback);
+//        }
+//    }
 }

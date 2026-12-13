@@ -8,16 +8,17 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
+import com.gonakli.railHub.DB_WORK.baseDB.UserBaseDB;
 import com.gonakli.railHub.Pojo_Classes.User_History_Structure;
+import com.gonakli.railHub.builders.UserHistoryBuilder;
+import com.gonakli.railHub.enums.DatabaseName;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Locale;
 
-public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
-    private static final String DATABASE_NAME = "USER_CHOICES";
-    private static final int DATABASE_VERSION = 2;
+public class User_Routes_History_DB_Helper {
     private final String TABLE_NAME = "History";
     private final String TABLE_COLUMN_TRAIN_NUMBER = "trainNumber";
     private final String TABLE_COLUMN_TRAIN_NAME = "trainName";
@@ -26,40 +27,22 @@ public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
     private final String TABLE_COLUMN_ADDED_ON = "addedOn";
     private final String TABLE_COLUMN_DAY_COUNT = "dayCount";
     private final String TABLE_COLUMN_UNIQUE_ID = "id";
+    private final UserBaseDB userBaseDB;
 
     public User_Routes_History_DB_Helper(@Nullable Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        userBaseDB = new UserBaseDB(context);
     }
-
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        String sqlQuery = String.format("CREATE TABLE IF NOT EXISTS %s (" +
-                        " %s text, %s text, %s text, %s text, %s text, %s INTEGER, %s text PRIMARY KEY)", TABLE_NAME, TABLE_COLUMN_TRAIN_NUMBER,
-                TABLE_COLUMN_TRAIN_NAME, TABLE_COLUMN_SOURCE_STATION_CODE, TABLE_COLUMN_DESTINATION_STATION_CODE,
-                TABLE_COLUMN_ADDED_ON, TABLE_COLUMN_DAY_COUNT, TABLE_COLUMN_UNIQUE_ID);
-        
-        db.execSQL(sqlQuery);
-
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        String sqlQuery = "DROP TABLE IF EXISTS " + TABLE_NAME;
-        db.execSQL(sqlQuery);
-        this.onCreate(db);
-    }
-
-    public void addHistoryInDB(String trainNumber, String trainName, String source, String destination, int dayCount) {
-        SQLiteDatabase db = this.getWritableDatabase();
+    public void addHistoryInDB(User_History_Structure historyStructure) {
+        SQLiteDatabase db = userBaseDB.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put(TABLE_COLUMN_TRAIN_NUMBER, trainNumber);
-        values.put(TABLE_COLUMN_TRAIN_NAME, trainName);
-        values.put(TABLE_COLUMN_SOURCE_STATION_CODE, source);
-        values.put(TABLE_COLUMN_DESTINATION_STATION_CODE, destination);
-        values.put(TABLE_COLUMN_DAY_COUNT, dayCount);
+        values.put(TABLE_COLUMN_TRAIN_NUMBER, historyStructure.getTrainNumber());
+        values.put(TABLE_COLUMN_TRAIN_NAME, historyStructure.getTrainName());
+        values.put(TABLE_COLUMN_SOURCE_STATION_CODE, historyStructure.getTrainSource());
+        values.put(TABLE_COLUMN_DESTINATION_STATION_CODE, historyStructure.getTrainDestination());
+        values.put(TABLE_COLUMN_DAY_COUNT, historyStructure.getDayCount());
         String currentDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
         values.put(TABLE_COLUMN_ADDED_ON, currentDate);
-        String id = trainNumber + source + destination;
+        String id = historyStructure.getTrainNumber() + historyStructure.getTrainSource() + historyStructure.getTrainDestination();
         values.put(TABLE_COLUMN_UNIQUE_ID, id);
         db.insertWithOnConflict(TABLE_NAME, null, values, SQLiteDatabase.CONFLICT_REPLACE);
         db.close();
@@ -67,7 +50,7 @@ public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
 
     public ArrayList<User_History_Structure> getHistory() {
         ArrayList<User_History_Structure> history = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
+        SQLiteDatabase db = userBaseDB.getReadableDatabase();
         String sqlQuery = String.format("SELECT * FROM %s ORDER BY %s DESC LIMIT 10", TABLE_NAME, TABLE_COLUMN_ADDED_ON);
         Cursor cursor = db.rawQuery(sqlQuery, null);
         while (cursor.moveToNext()) {
@@ -76,7 +59,14 @@ public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
             String sourceCode = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_COLUMN_SOURCE_STATION_CODE));
             String destinationCode = cursor.getString(cursor.getColumnIndexOrThrow(TABLE_COLUMN_DESTINATION_STATION_CODE));
             int dayCount = cursor.getInt(cursor.getColumnIndexOrThrow(TABLE_COLUMN_DAY_COUNT));
-            history.add(new User_History_Structure(trainNumber, trainName, sourceCode, destinationCode, dayCount));
+            User_History_Structure historyStructure = UserHistoryBuilder.builder()
+                    .withTrainNumber(trainNumber)
+                    .withTrainName(trainName)
+                    .withTrainSource(sourceCode)
+                    .withTrainDestination(destinationCode)
+                    .withTrainDayCount(dayCount)
+                    .build();
+            history.add(historyStructure);
         }
         db.close();
         cursor.close();
@@ -84,7 +74,7 @@ public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
     }
 
     public void deleteHistory() {
-        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteDatabase db = userBaseDB.getWritableDatabase();
         db.delete(TABLE_NAME, null, null);
     }
 
@@ -94,7 +84,7 @@ public class User_Routes_History_DB_Helper extends SQLiteOpenHelper {
                 TABLE_NAME, TABLE_COLUMN_ADDED_ON, currentDate, TABLE_COLUMN_TRAIN_NUMBER, trainNumber, TABLE_COLUMN_SOURCE_STATION_CODE,
                 fromStationCode, TABLE_COLUMN_DESTINATION_STATION_CODE, toStationCode);
 
-        try (SQLiteDatabase db = this.getWritableDatabase()) {
+        try (SQLiteDatabase db = userBaseDB.getWritableDatabase()) {
             db.execSQL(sqlQuery);
         }
     }

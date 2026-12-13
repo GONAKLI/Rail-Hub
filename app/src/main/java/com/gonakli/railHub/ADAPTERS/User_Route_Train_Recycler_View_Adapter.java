@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.gonakli.railHub.DB_WORK.User_Routes_History_DB_Helper;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Station_Structure;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Structure;
+import com.gonakli.railHub.Pojo_Classes.User_History_Structure;
 import com.gonakli.railHub.R;
 import com.gonakli.railHub.TrainTracking.Train_Tracking;
 import com.gonakli.railHub.Utility.DateAndTimeRelated.Day_Of_Week;
@@ -27,6 +28,7 @@ import com.gonakli.railHub.Utility.DateAndTimeRelated.Train_Journey_Date_Selecto
 import com.gonakli.railHub.Utility.TrainExtraInfo.FormatTrainRunningToday;
 import com.gonakli.railHub.Utility.TrainExtraInfo.RunningDays;
 import com.gonakli.railHub.Utility.TrainExtraInfo.ShowTrainInfoDialog;
+import com.gonakli.railHub.builders.UserHistoryBuilder;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -148,8 +150,14 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
             new Thread(() -> {
                 //save user train in history for future access
                 User_Routes_History_DB_Helper helper = new User_Routes_History_DB_Helper(context);
-                helper.addHistoryInDB(trNumber, trName, fromStationCode, toStationCode, finalStartDayCount);
-                helper.close();
+                User_History_Structure historyStructure = UserHistoryBuilder.builder()
+                        .withTrainNumber(trNumber)
+                        .withTrainName(trName)
+                        .withTrainSource(fromStationCode)
+                        .withTrainDestination(toStationCode)
+                        .withTrainDayCount(finalStartDayCount)
+                        .build();
+                helper.addHistoryInDB(historyStructure);
             }).start();
 
             context.startActivity(trainTracking);
@@ -186,6 +194,7 @@ public class User_Route_Train_Recycler_View_Adapter extends RecyclerView.Adapter
         }
 
     }
+
     private String myTimeConverter(String time) {
         int value = mySharedPref.getInt("timeFormat", 12);
         if (value == 12) {

@@ -12,18 +12,19 @@ import com.google.android.gms.location.Priority;
 
 public class GPS_Req {
     Activity activity;
-    public static final  int REQ_CODE = 25;
-    public GPS_Req(Activity activity){
+    public static final int REQ_CODE = 25;
+
+    public GPS_Req(Activity activity) {
         this.activity = activity;
     }
 
-    public boolean gpsChecker(){
-        LocationManager locationManager =(LocationManager) activity.getSystemService(activity.LOCATION_SERVICE);
-        boolean isEnabled =locationManager.isProviderEnabled(locationManager.GPS_PROVIDER);
-        if(isEnabled){
+    public boolean gpsChecker() {
+        LocationManager locationManager = (LocationManager) activity.getSystemService(activity.LOCATION_SERVICE);
+        boolean isEnabled = locationManager.isProviderEnabled(locationManager.GPS_PROVIDER);
+        if (isEnabled) {
             return true;
-        }else{
-            try{
+        } else {
+            try {
                 LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000).build();
                 LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder().addLocationRequest(locationRequest);
                 LocationServices.getSettingsClient(activity)

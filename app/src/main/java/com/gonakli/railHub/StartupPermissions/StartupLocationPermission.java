@@ -1,19 +1,16 @@
 package com.gonakli.railHub.StartupPermissions;
 
-import android.Manifest;
 import android.app.Activity;
 
-import androidx.core.app.ActivityCompat;
-
+import com.gonakli.railHub.Permissions.Location_Permissions;
 public class StartupLocationPermission {
-
-    private final String[] permissionList = new String[]{
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION
-    };
-    private static final int REQ_CODE = 420;
-
     public void getStartupLocationPermission(Activity activity) {
-        ActivityCompat.requestPermissions(activity, permissionList, REQ_CODE);
+        Location_Permissions locationPermissions = new Location_Permissions(activity);
+        if (!locationPermissions.isForegroundGranted(activity)) {
+            locationPermissions.getForegroundPermissions(activity);
+        }
+        if (!locationPermissions.isBackgroundGranted(activity) && locationPermissions.isForegroundGranted(activity)) {
+            locationPermissions.getBackgroundPermissions(activity);
+        }
     }
 }

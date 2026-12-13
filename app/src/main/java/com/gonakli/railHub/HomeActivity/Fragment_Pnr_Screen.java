@@ -68,7 +68,6 @@ public class Fragment_Pnr_Screen extends Fragment {
         new Thread(() -> {
             PNR_Data_DB_Helper helper = new PNR_Data_DB_Helper(getContext());
             ArrayList<Pnr_Api_Response_Structure> arrPnrData = helper.getPnrDataFromDB();
-            helper.close();
             if (arrPnrData != null && !arrPnrData.isEmpty()) {
                 adapter = new All_Pnr_Data_Recycler_View_Adapter(getContext(), arrPnrData);
                 requireActivity().runOnUiThread(() -> {
@@ -194,8 +193,6 @@ public class Fragment_Pnr_Screen extends Fragment {
                         } else {
                             helper.addPnrPassengerInDB(resData);
                         }
-
-                        helper.close();
 
                         ArrayList<Pnr_Api_Response_Structure> latestData = new PNR_Data_DB_Helper(requireContext()).getPnrDataFromDB();
                         requireActivity().runOnUiThread(() -> {

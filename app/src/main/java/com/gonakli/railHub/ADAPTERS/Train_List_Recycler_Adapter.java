@@ -14,11 +14,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.gonakli.railHub.DB_WORK.Train_Schedule_DB_Helper;
 import com.gonakli.railHub.DB_WORK.User_Routes_History_DB_Helper;
-import com.gonakli.railHub.R;
 import com.gonakli.railHub.Pojo_Classes.Train_List_Structure_New;
 import com.gonakli.railHub.Pojo_Classes.Train_Schedule_Structure;
+import com.gonakli.railHub.Pojo_Classes.User_History_Structure;
+import com.gonakli.railHub.R;
 import com.gonakli.railHub.TrainTracking.Train_Tracking;
 import com.gonakli.railHub.Utility.TrainExtraInfo.ShowTrainInfoDialog;
+import com.gonakli.railHub.builders.UserHistoryBuilder;
 
 import java.util.ArrayList;
 
@@ -69,8 +71,14 @@ public class Train_List_Recycler_Adapter extends RecyclerView.Adapter<Train_List
 
                         // to save train in history section for future access
                         User_Routes_History_DB_Helper helper = new User_Routes_History_DB_Helper(context);
-                        helper.addHistoryInDB(trNumber, trName, srStationCode, destStationCode, 1);
-                        helper.close();
+                        User_History_Structure historyStructure = UserHistoryBuilder.builder()
+                                .withTrainNumber(trNumber)
+                                .withTrainName(trName)
+                                .withTrainSource(srStationCode)
+                                .withTrainDestination(destStationCode)
+                                .withTrainDayCount(1)
+                                .build();
+                        helper.addHistoryInDB(historyStructure);
                     }).start();
                     context.startActivity(trainTrackingLive);
                 }

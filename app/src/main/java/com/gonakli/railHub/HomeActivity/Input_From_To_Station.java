@@ -26,10 +26,11 @@ import androidx.annotation.Nullable;
 import com.gonakli.railHub.ADAPTERS.Stations_Dropdown_Adapter;
 import com.gonakli.railHub.DB_WORK.Input_Field_Last_Search_DB_Helper;
 import com.gonakli.railHub.DB_WORK.Station_List_DB_Helper;
-import com.gonakli.railHub.R;
 import com.gonakli.railHub.Pojo_Classes.Input_Field_Last_Search_Structure;
 import com.gonakli.railHub.Pojo_Classes.Station_List_Structure;
+import com.gonakli.railHub.R;
 import com.gonakli.railHub.UserRouteTrains.User_Route_Train_List;
+import com.gonakli.railHub.builders.LastSearchBuilder;
 
 import java.util.ArrayList;
 
@@ -94,7 +95,8 @@ public class Input_From_To_Station extends LinearLayout {
     }
 
     private void get_Recent_Field_Data_From_DB() {
-        try (Input_Field_Last_Search_DB_Helper db = new Input_Field_Last_Search_DB_Helper(context)) {
+        try {
+            Input_Field_Last_Search_DB_Helper db = new Input_Field_Last_Search_DB_Helper(context);
             Input_Field_Last_Search_Structure recentData = db.getRecentFieldData();
             if (recentData != null) {
                 fromStationCodeBadge.setText(recentData.getFromCode());
@@ -105,6 +107,8 @@ public class Input_From_To_Station extends LinearLayout {
                 toStation.setText(recentData.getToValue());
                 toStationCodeBadge.setVisibility(VISIBLE);
             }
+        } catch (RuntimeException e) {
+            //
         }
     }
 
@@ -293,27 +297,31 @@ public class Input_From_To_Station extends LinearLayout {
     private void from_station_to_station_fields() {
 
         btnFindTrain.setOnClickListener(v -> {
-            String fromStationBadge_value = fromStationCodeBadge.getText().toString().trim();
-            String toStationBadge_value = toStationCodeBadge.getText().toString().trim();
+            String fromCode = fromStationCodeBadge.getText().toString().trim();
+            String toCode = toStationCodeBadge.getText().toString().trim();
 
 
-            if (fromStationBadge_value.isBlank() || toStationBadge_value.isBlank()) {
-                Toast.makeText(context, "Select a valid station", Toast.LENGTH_SHORT)
-                        .show();
+            if (fromCode.isBlank() || toCode.isBlank()) {
+                Toast.makeText(context, "Select a valid station", Toast.LENGTH_SHORT).show();
                 return;
             } else {
                 new Thread(() -> {
-                    try (Input_Field_Last_Search_DB_Helper db = new Input_Field_Last_Search_DB_Helper(context);
-                         Station_List_DB_Helper stDbHelper = new Station_List_DB_Helper(context)) {
-                        Input_Field_Last_Search_Structure structureObj = new Input_Field_Last_Search_Structure(
-                                fromStationBadge_value, stDbHelper.getStationNameByCode(fromStationBadge_value), toStationBadge_value, stDbHelper.getStationNameByCode(toStationBadge_value)
-                        );
+                    try (Station_List_DB_Helper stDbHelper = new Station_List_DB_Helper(context)) {
+                        Input_Field_Last_Search_DB_Helper db = new Input_Field_Last_Search_DB_Helper(context);
+                        String fromValue = stDbHelper.getStationNameByCode(fromCode);
+                        String toValue = stDbHelper.getStationNameByCode(toCode);
+                        Input_Field_Last_Search_Structure structureObj = LastSearchBuilder.builder()
+                                .withFromCode(fromCode)
+                                .withFromValue(fromValue)
+                                .withToCode(toCode)
+                                .withToValue(toValue)
+                                .build();
                         db.insertRecentFieldDataInDB(structureObj);
                     }
                 }).start();
                 Intent iUserRouteTrainList = new Intent(context, User_Route_Train_List.class);
-                iUserRouteTrainList.putExtra("fromStation", fromStationBadge_value);
-                iUserRouteTrainList.putExtra("toStation", toStationBadge_value);
+                iUserRouteTrainList.putExtra("fromStation", fromCode);
+                iUserRouteTrainList.putExtra("toStation", toCode);
                 context.startActivity(iUserRouteTrainList);
             }
 

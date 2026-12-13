@@ -208,20 +208,20 @@ public class Train_Tracking extends AppCompatActivity {
         }
 
         Log.d("scroll_testing", "track_user: " + stData);
-        for (int i = 0; i < arrTrainStations.size(); i++) {
-            if (arrTrainStations.get(i).getStationCode().equals(stData)) {
-                int finalI = i;
-                live_train_tracking_recycler_view.post(() -> {
-                    LinearLayoutManager lm = (LinearLayoutManager) live_train_tracking_recycler_view.getLayoutManager();
-                    lm.scrollToPositionWithOffset(finalI, 0);
-                    //live_train_tracking_recycler_view.smoothScrollToPosition(finalI);
-                });
-                break;
-            }
-            Log.d("scroll_testing", "track_user: arrTrainStations.get(i).getStationCode(): " + arrTrainStations.get(i).getStationCode());
-            Log.d("scroll_testing", "track_user: val of stData: " + stData);
-            Log.d("scroll_testing", "track_user: val of i: " + i);
-        }
+//        for (int i = 0; i < arrTrainStations.size(); i++) {
+//            if (arrTrainStations.get(i).getStationCode().equals(stData)) {
+//                int finalI = i;
+//                live_train_tracking_recycler_view.post(() -> {
+//                    LinearLayoutManager lm = (LinearLayoutManager) live_train_tracking_recycler_view.getLayoutManager();
+//                    lm.scrollToPositionWithOffset(finalI, 0);
+//                    //live_train_tracking_recycler_view.smoothScrollToPosition(finalI);
+//                });
+//                break;
+//            }
+//            Log.d("scroll_testing", "track_user: arrTrainStations.get(i).getStationCode(): " + arrTrainStations.get(i).getStationCode());
+//            Log.d("scroll_testing", "track_user: val of stData: " + stData);
+//            Log.d("scroll_testing", "track_user: val of i: " + i);
+//        }
 
         tracking_upper_header(trainLocationData);
 
@@ -498,7 +498,7 @@ public class Train_Tracking extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         Log.d("locatPerm", "handlePermissionResult: in train: " + requestCode);
-        if (requestCode == Location_Permissions.REQ_CODE) {
+        if (requestCode == Location_Permissions.fgRequestCode) {
             if (grantResults.length > 0) {
                 boolean isAllPermissionGranted = true;
                 for (int res : grantResults) {

@@ -12,8 +12,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.gonakli.railHub.DB_WORK.User_Routes_History_DB_Helper;
-import com.gonakli.railHub.R;
 import com.gonakli.railHub.Pojo_Classes.User_History_Structure;
+import com.gonakli.railHub.R;
 import com.gonakli.railHub.TrainTracking.Train_Tracking;
 import com.gonakli.railHub.Utility.DateAndTimeRelated.Train_Journey_Date_Selector;
 
@@ -77,9 +77,8 @@ public class User_History_ListView_Adapter extends ArrayAdapter<User_History_Str
                 iTracking.putExtra("toStationCode", destinationStation);
             }
             new Thread(() -> {
-                try (User_Routes_History_DB_Helper dbHelper = new User_Routes_History_DB_Helper(context)) {
-                    dbHelper.updateHistory(trainNumber, sourceStation, destinationStation);
-                }
+                User_Routes_History_DB_Helper dbHelper = new User_Routes_History_DB_Helper(context);
+                dbHelper.updateHistory(trainNumber, sourceStation, destinationStation);
 
             }).start();
             context.startActivity(iTracking);

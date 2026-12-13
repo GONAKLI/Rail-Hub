@@ -9,14 +9,14 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.gonakli.railHub.DB_WORK.baseDB.UserBaseDB;
 import com.gonakli.railHub.Pojo_Classes.PassengerList_Structure;
 import com.gonakli.railHub.Pojo_Classes.Pnr_Api_Response_Structure;
+import com.gonakli.railHub.enums.DatabaseName;
 
 import java.util.ArrayList;
 
-public class PNR_Data_DB_Helper extends SQLiteOpenHelper {
-    private static final String DATABASE_NAME = "PNR_DATABASE";
-    private static final int DATABASE_VERSION = 1;
+public class PNR_Data_DB_Helper {
     private final String TABLE_NAME = "User_Pnr_Data";
     private final String TABLE_COLUMN_PNR_NUMBER = "pnrNumber";
     private final String TABLE_COLUMN_DATE_OF_JOURNEY = "dateOfJourney";
@@ -60,61 +60,18 @@ public class PNR_Data_DB_Helper extends SQLiteOpenHelper {
 
     private final String INFO_TABLE_COLUMN_MESSAGE = "message";
 
-
+private final UserBaseDB userBaseDB;
 
     public PNR_Data_DB_Helper(@Nullable Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        userBaseDB = new UserBaseDB(context);
     }
 
-    @Override
-    public void onConfigure(SQLiteDatabase db) {
-        super.onConfigure(db);
-        db.setForeignKeyConstraintsEnabled(true);
-    }
 
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-        System.currentTimeMillis();
-        String sqlQuery = String.format("CREATE TABLE IF NOT EXISTS %s " +
-                "(%s TEXT PRIMARY KEY, %s TEXT, %s TEXT, %s TEXT, %s TEXT, %s TEXT" +
-                ", %s TEXT, %s TEXT, %s TEXT, %s TEXT, %s TEXT, %s TEXT, %s TEXT, %s TEXT" +
-                ", %s TEXT, %s TEXT, %s TEXT, %s INTEGER)",
-                TABLE_NAME,TABLE_COLUMN_PNR_NUMBER,TABLE_COLUMN_DATE_OF_JOURNEY,
-                TABLE_COLUMN_TRAIN_START_DATE,TABLE_COLUMN_TRAIN_NUMBER,TABLE_COLUMN_TRAIN_NAME,
-                TABLE_COLUMN_SOURCE_STATION,TABLE_COLUMN_DESTINATION_STATION,TABLE_COLUMN_RESERVATION_UPTO,
-                TABLE_COLUMN_BOARDING_POINT,TABLE_COLUMN_JOURNEY_CLASS,TABLE_COLUMN_NUMBER_OF_PASSENGER,
-                TABLE_COLUMN_BOOKING_FARE,TABLE_COLUMN_TICKET_FARE,TABLE_COLUMN_QUOTA,TABLE_COLUMN_BOOKING_DATE,
-                TABLE_COLUMN_TICKET_TYPE, TABLE_COLUMN_CHART_STATUS, TABLE_COLUMN_LAST_UPDATED_AT);
-        db.execSQL(sqlQuery);
 
-        String sqlQueryForPassenger = String.format("CREATE TABLE IF NOT EXISTS %s" +
-                " (%s TEXT, %s TEXT,%s TEXT,%s TEXT,%s TEXT,%s TEXT,%s TEXT,%s TEXT,%s TEXT," +
-                "%s TEXT,%s TEXT,%s TEXT,%s TEXT,%s TEXT, FOREIGN KEY(%s) REFERENCES %s(%s) ON DELETE CASCADE)"
-                ,PASS_TABLE_NAME, TABLE_COLUMN_PNR_NUMBER, PASS_TABLE_COLUMN_passengerSerialNumber,
-                PASS_TABLE_COLUMN_passengerBerthChoice,PASS_TABLE_COLUMN_passengerAge,PASS_TABLE_COLUMN_passengerNationality,
-                PASS_TABLE_COLUMN_bookingStatus,PASS_TABLE_COLUMN_bookingCoachId,PASS_TABLE_COLUMN_bookingBerthNo,
-                PASS_TABLE_COLUMN_bookingBerthCode,PASS_TABLE_COLUMN_bookingStatusDetails,PASS_TABLE_COLUMN_currentStatusIndex,
-                PASS_TABLE_COLUMN_currentStatus,PASS_TABLE_COLUMN_currentBerthNo,PASS_TABLE_COLUMN_currentStatusDetails,
-                TABLE_COLUMN_PNR_NUMBER, TABLE_NAME,TABLE_COLUMN_PNR_NUMBER);
-        db.execSQL(sqlQueryForPassenger);
-
-        String sqlQueryForInformation = String.format("CREATE TABLE IF NOT EXISTS %s " +
-                "(%s TEXT, %s TEXT, FOREIGN KEY(%s) REFERENCES %s(%s) ON DELETE CASCADE )", INFO_TABLE_TABLE_NAME,
-                TABLE_COLUMN_PNR_NUMBER, INFO_TABLE_COLUMN_MESSAGE,TABLE_COLUMN_PNR_NUMBER, TABLE_NAME,TABLE_COLUMN_PNR_NUMBER );
-        db.execSQL(sqlQueryForInformation);
-    }
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + PASS_TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + INFO_TABLE_TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_NAME);
-        this.onCreate(db);
-    }
 
     public void addPnrPassengerInDB(Pnr_Api_Response_Structure obj){
 
-        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteDatabase db = userBaseDB.getWritableDatabase();
         db.beginTransaction();
         try {
             String dateOfJourney = obj.getDateOfJourney();
@@ -214,7 +171,7 @@ public class PNR_Data_DB_Helper extends SQLiteOpenHelper {
     }
 
     public ArrayList<Pnr_Api_Response_Structure> getPnrDataFromDB(){
-        SQLiteDatabase db = this.getReadableDatabase();
+        SQLiteDatabase db = userBaseDB.getReadableDatabase();
         ArrayList<Pnr_Api_Response_Structure> arrPnrList = new ArrayList<>();
         Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_NAME +" ORDER BY " + TABLE_COLUMN_LAST_UPDATED_AT + " DESC", null );
         while(cursor.moveToNext()){
@@ -283,7 +240,7 @@ public class PNR_Data_DB_Helper extends SQLiteOpenHelper {
     }
 
     public void updatePnrDataInDB(Pnr_Api_Response_Structure obj){
-        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteDatabase db = userBaseDB.getWritableDatabase();
         db.beginTransaction();
         try {
             String dateOfJourney = obj.getDateOfJourney();
@@ -385,7 +342,7 @@ public class PNR_Data_DB_Helper extends SQLiteOpenHelper {
     }
 
     public void deletePnrFromDB(String pnrNumber){
-        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteDatabase db = userBaseDB.getWritableDatabase();
         db.delete(TABLE_NAME,TABLE_COLUMN_PNR_NUMBER + " = ?",new String[]{pnrNumber});
         db.close();
     }

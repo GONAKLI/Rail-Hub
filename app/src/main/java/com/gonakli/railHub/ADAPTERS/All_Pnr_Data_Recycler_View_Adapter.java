@@ -257,7 +257,6 @@ public class All_Pnr_Data_Recycler_View_Adapter extends RecyclerView.Adapter<All
                             new Thread(() -> {
                                 PNR_Data_DB_Helper db = new PNR_Data_DB_Helper(context);
                                 db.deletePnrFromDB(pnrNum);
-                                db.close();
                                 ((Activity) context).runOnUiThread(() -> {
                                     produceVibration(80L, 90, context);
                                     refreshAdapter();
@@ -301,7 +300,6 @@ public class All_Pnr_Data_Recycler_View_Adapter extends RecyclerView.Adapter<All
         new Thread(() -> {
             PNR_Data_DB_Helper db = new PNR_Data_DB_Helper(context);
             ArrayList<Pnr_Api_Response_Structure> latestData = db.getPnrDataFromDB();
-            db.close();
             ((Activity) context).runOnUiThread(() -> {
                 this.arrPnrData.clear();
                 this.arrPnrData.addAll(latestData);

@@ -282,7 +282,7 @@ public class NearBy_Station_Activity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         Log.d("locatPerm", "handlePermissionResult: in train: " + requestCode);
-        if (requestCode == Location_Permissions.REQ_CODE) {
+        if (requestCode == Location_Permissions.fgRequestCode) {
             if (locationPermissionsObj != null) {
                 locationPermissionsObj.handlePermissionResult(requestCode, permissions, grantResults);
             }

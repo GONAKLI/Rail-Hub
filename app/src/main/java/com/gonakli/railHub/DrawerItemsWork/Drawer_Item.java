@@ -133,7 +133,6 @@ public class Drawer_Item {
             new Thread(() -> {
                 User_Routes_History_DB_Helper helper = new User_Routes_History_DB_Helper(context);
                 helper.deleteHistory();
-                helper.close();
 
                 new Handler(Looper.getMainLooper()).post(() -> {
                     Fragment currentFragment = ((AppCompatActivity) context).getSupportFragmentManager().findFragmentById(R.id.frameLayout1);
